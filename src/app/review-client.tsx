@@ -59,12 +59,11 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
   const [selectedId, setSelectedId] = useState(invoices[0]?.invoiceId ?? "");
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
-  const [note, setNote] = useState("");
+  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const selected = invoices.find((invoice) => invoice.invoiceId === selectedId) ?? invoices[0];
   const identity = reviewer ?? reviewerAccessDenied;
 
   useEffect(() => {
@@ -98,6 +97,9 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
       .some((value) => value?.toLowerCase().includes(query));
     return statusMatch && searchMatch;
   }), [filter, invoices, search]);
+
+  const selected = visibleInvoices.find((invoice) => invoice.invoiceId === selectedId) ?? visibleInvoices[0];
+  const note = selected ? draftNotes[selected.invoiceId] ?? "" : "";
 
   async function recordReview(action: "release" | "reject") {
     if (!selected) return;
@@ -170,7 +172,7 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
         <section className="workspace-grid">
           <div className="queue-panel">
             <div className="queue-heading">
-              <div><h2>Invoice queue</h2><p>13 invoices · sorted by source file</p></div>
+              <div><h2>Invoice queue</h2><p>{invoices.length} invoices · sorted by source file</p></div>
               <span className="queue-count">{visibleInvoices.length} shown</span>
             </div>
             <label className="search-box">
@@ -219,13 +221,19 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
                 </div>
               </div>
 
-              <div className="detail-section">
-                <div className="section-title-row"><h3>Invoice details</h3><a className="text-link" href={`/invoices/${selected.sourceFile}`} target="_blank" rel="noreferrer">Open PDF <ExternalLink size={13} /></a></div>
-                <div className="details-grid">
-                  <Detail label="Bill to" value={selected.billToName ?? "Not provided"} subvalue={selected.billToAssociationCode ?? "Association not matched"} />
-                  <Detail label="Work order" value={selected.matchedWorkOrderId ?? "No match"} subvalue={selected.workOrderRef ? `Invoice reference ${selected.workOrderRef}` : "No reference on invoice"} />
-                  <Detail label="Invoice date" value={dateLabel(selected.invoiceDate)} />
-                  <Detail label="Service date" value={dateLabel(selected.serviceDate)} />
+              <div className="source-comparison">
+                <div className="detail-section">
+                  <div className="section-title-row"><h3>Invoice details</h3><a className="text-link" href={`/invoices/${selected.sourceFile}`} target="_blank" rel="noreferrer">Open PDF <ExternalLink size={13} /></a></div>
+                  <div className="details-grid">
+                    <Detail label="Bill to" value={selected.billToName ?? "Not provided"} subvalue={selected.billToAssociationCode ?? "Association not matched"} />
+                    <Detail label="Work order" value={selected.matchedWorkOrderId ?? "No match"} subvalue={selected.workOrderRef ? `Invoice reference ${selected.workOrderRef}` : "No reference on invoice"} />
+                    <Detail label="Invoice date" value={dateLabel(selected.invoiceDate)} />
+                    <Detail label="Service date" value={dateLabel(selected.serviceDate)} />
+                  </div>
+                </div>
+                <div className="detail-section pdf-section">
+                  <div className="section-title-row"><div><h3>Original invoice</h3><p>Compare the source document with extracted fields.</p></div><a className="text-link" href={`/invoices/${selected.sourceFile}`} target="_blank" rel="noreferrer">Open full PDF <ExternalLink size={13} /></a></div>
+                  <iframe className="pdf-frame" title={`Original invoice ${selected.invoiceNumber ?? selected.sourceFile}`} src={`/invoices/${selected.sourceFile}#toolbar=0&navpanes=0`} />
                 </div>
               </div>
 
@@ -251,14 +259,11 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
                 </div>
               )}
 
+              {selected.printedNotes && !selected.suspiciousText && <div className="detail-section"><h3>Invoice notes</h3><p>{selected.printedNotes}</p></div>}
+
               {selected.suspiciousText && <div className="untrusted-note"><div><ShieldAlert size={16} /><strong>Untrusted text found in invoice</strong><span>Retained as source evidence; ignored by payment rules.</span></div><blockquote>{selected.suspiciousText}</blockquote></div>}
 
               {selected.latestReview && <div className={`review-outcome review-${selected.latestReview.action}`}><CheckCircle2 size={17} /><div><strong>{selected.latestReview.action === "release" ? "Released from hold by reviewer" : "Rejected by reviewer"}</strong><span>{selected.latestReview.reviewerId} · {new Date(selected.latestReview.createdAt).toLocaleString()}</span>{selected.latestReview.note && <p>{selected.latestReview.note}</p>}<small>No payment was sent.</small></div></div>}
-
-              <div className="detail-section pdf-section">
-                <div className="section-title-row"><div><h3>Original invoice</h3><p>Compare the source document with extracted fields.</p></div><a className="text-link" href={`/invoices/${selected.sourceFile}`} target="_blank" rel="noreferrer">Open full PDF <ExternalLink size={13} /></a></div>
-                <iframe className="pdf-frame" title={`Original invoice ${selected.invoiceNumber ?? selected.sourceFile}`} src={`/invoices/${selected.sourceFile}#toolbar=0&navpanes=0`} />
-              </div>
 
               {selected.decision === "hold" && !selected.latestReview && (
                 <div className="review-actions">
@@ -268,7 +273,7 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
                   ) : reviewer && dataSource === "Supabase" ? (
                     <>
                       <label className="note-label" htmlFor="review-note">Review note <span>Optional · max 500 characters</span></label>
-                      <textarea id="review-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} rows={2} placeholder="What evidence did you verify?" />
+                      <textarea id="review-note" value={note} onChange={(event) => setDraftNotes({ ...draftNotes, [selected.invoiceId]: event.target.value })} maxLength={500} rows={2} placeholder="What evidence did you verify?" />
                       {actionError && <p className="action-error" role="alert">{actionError}</p>}
                       {actionMessage && <p className="action-success" role="status">{actionMessage}</p>}
                       <div className="action-buttons"><button className="button button-outline-danger" disabled={busy} onClick={() => void recordReview("reject")}>{busy ? "Saving…" : "Reject invoice"}</button><button className="button button-primary" disabled={busy} onClick={() => void recordReview("release")}>{busy ? "Saving…" : "Release hold"}</button></div>

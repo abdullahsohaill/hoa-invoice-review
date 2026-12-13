@@ -1,6 +1,6 @@
 begin;
 
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, aud, role, email)
 values
@@ -77,6 +77,14 @@ select throws_ok(
   '42501', 'permission denied for table review_actions', 'reviewers cannot delete actions through table grants'
 );
 
+select throws_ok(
+  $$insert into public.review_actions (invoice_id, reviewer_id, action) values ('inv_90', '10000000-0000-4000-8000-000000000001', 'reject')$$,
+  '23505', null, 'a resolved hold cannot receive a conflicting decision'
+);
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
+select is((select count(*) from public.review_actions where invoice_id = 'inv_90'), 0::bigint, 'an unlisted account cannot see an existing review');
 reset role;
 select throws_ok(
   $$update public.review_actions set note = 'changed' where invoice_id = 'inv_90'$$,

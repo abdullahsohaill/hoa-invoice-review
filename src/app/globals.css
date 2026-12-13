@@ -276,3 +276,10 @@ h1, h2, h3, p { margin-top: 0; }
   .detail-footer { padding: 10px 13px; font-size: 8px; }
   .page-footer { align-items: flex-start; flex-direction: column; padding-top: 12px; }
 }
+
+@media (min-width: 1060px) {
+  .source-comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+  .source-comparison .details-grid { grid-template-columns: 1fr; }
+  .source-comparison .detail-item strong { white-space: normal; }
+  .source-comparison .pdf-section { border-left: 1px solid var(--line); }
+}

@@ -1,9 +1,10 @@
+import { printedNotes } from "@/lib/invoice-notes";
 import { createClient } from "@supabase/supabase-js";
 import fixture from "../../data/processed/invoice_decisions.json";
 import type { Dataset, DecisionRecord, RuleResult } from "@/lib/domain";
 import { isSupabaseConfigured, supabaseEnv } from "@/lib/supabase/env";
 
-export type DashboardInvoice = Omit<DecisionRecord, "rawText" | "sourceSha256">;
+export type DashboardInvoice = Omit<DecisionRecord, "rawText" | "sourceSha256"> & { printedNotes: string | null };
 export type DashboardPayload = {
   invoices: DashboardInvoice[];
   asOfDate: string;
@@ -47,6 +48,7 @@ export async function getDashboardPayload(): Promise<DashboardPayload> {
             ...(base ?? {} as DecisionRecord),
             invoiceId: row.invoice_id,
             sourceFile: row.source_file,
+            rawText: row.raw_text,
             sourceSha256: row.source_sha256,
             invoiceNumber: row.invoice_number,
             invoiceDate: row.invoice_date,
@@ -86,7 +88,7 @@ export async function getDashboardPayload(): Promise<DashboardPayload> {
     const safe = { ...invoice } as Partial<DecisionRecord>;
     delete safe.rawText;
     delete safe.sourceSha256;
-    return safe as DashboardInvoice;
+    return { ...safe, printedNotes: printedNotes(invoice.rawText) } as DashboardInvoice;
   });
   return { invoices: safeInvoices, asOfDate: data.asOfDate, dataSource, databaseNotice };
 }

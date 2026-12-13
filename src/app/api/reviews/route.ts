@@ -78,6 +78,7 @@ export async function POST(request: NextRequest) {
     })
     .select("action, reviewer_id, created_at, note")
     .single();
+  if (insertError?.code === "23505") return json({ error: "Another review was already recorded. Refresh to see the result." }, 409);
   if (insertError) return json({ error: "The review could not be recorded." }, 500);
   return json({ action });
 }
