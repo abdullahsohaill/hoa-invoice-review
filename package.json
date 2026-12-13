@@ -12,7 +12,10 @@
     "test:watch": "vitest",
     "ingest": "tsx scripts/ingest.ts",
     "ingest:ai": "AI_EXTRACTION=1 tsx scripts/ingest.ts",
-    "db:seed": "tsx scripts/seed-supabase.ts"
+    "db:seed": "tsx scripts/seed-supabase.ts",
+    "db:start": "supabase db start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db"
   },
   "dependencies": {
     "@next/env": "16.5.1",
@@ -35,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "supabase": "3.6.0",
     "tsx": "^4.21.0",
     "typescript": "^5",
     "vitest": "^4.0.18"

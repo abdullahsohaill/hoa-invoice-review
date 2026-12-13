@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm ingest
       - run: pnpm test
+      - run: pnpm db:start
+      - run: pnpm db:test
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build

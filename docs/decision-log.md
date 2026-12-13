@@ -58,9 +58,9 @@ This log records implementation choices and their evidence. It is intentionally 
 
 ## D-010 — Lightweight AI-DLC-inspired checkpoints
 
-- **Decision:** Use an Inception → Construction → Operations flow with written requirements, small tracked units, validation gates, and a human review before release.
-- **Reason:** This keeps intent, implementation, and deployment review connected without adding ceremony beyond the assignment.
-- **Status:** Active. This is an adaptation, not an AWS product or affiliation claim.
+- **Decision:** Adapt the public AI-DLC Inception → Construction → Operations model. Persist requirements and decisions, track small work units on the GitHub project, and require a human review before public release.
+- **Reason:** It keeps case intent, implementation, tests, and operations connected across work sessions. The amount of ceremony stays proportionate to this case study.
+- **Status:** Active. This project does not use Amazon Q or AWS infrastructure and is not an official AWS workflow. Reference: [AWS AI-DLC overview](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/).
 
 ## D-011 — Use work-order completion date only as insurance evidence
 
@@ -103,3 +103,21 @@ This log records implementation choices and their evidence. It is intentionally 
 - **Decision:** Only active user IDs explicitly added to `public.reviewers` can read review history or record an action. The API, row-level security policies, and database trigger all check this access list.
 - **Reason:** A valid Supabase session proves identity, but does not by itself grant authority to release or reject an invoice.
 - **Status:** Implemented in code and migration; live authorization testing requires a configured Supabase project and an invited reviewer.
+
+## D-018 — Keep the sample queue read-only and review actions restricted
+
+- **Decision:** The supplied case-study queue can be read anonymously, but only active IDs in `public.reviewers` can append a review action. Reviews cannot be edited or deleted.
+- **Reason:** The assignment distributes this finite sample pack and asks for an app that reviewers can open; the review action still needs explicit authorization and an audit trail. A production HOA system would need association-scoped read policies and a private document store.
+- **Status:** Migration policies and database tests cover the case-study boundary.
+
+## D-019 — Preserve association directory values in the normalized dataset
+
+- **Decision:** Carry `streets` into the processed association rows, store it as nullable, and parse manager limits without converting zero to null.
+- **Reason:** The seed run exposed that the ingestor dropped a source column required by the schema. The CSV supplies street values, but the normalized shape must still represent blanks as null. Zero and missing are different values.
+- **Status:** Implemented and covered by normalization tests; the local seed now loads all six associations.
+
+## D-020 — Allow the exact local Auth callback URLs
+
+- **Decision:** Allow HTTP callback URLs for both `127.0.0.1` and `localhost` in local Supabase Auth.
+- **Reason:** The sign-in form redirects to `/auth/callback`; the generated local config allowed only an HTTPS root URL. The local browser also changed between `127.0.0.1` and `localhost`, which split the cookie origin.
+- **Status:** Configured and verified with a local Mailpit magic link using `localhost` consistently.
