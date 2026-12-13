@@ -238,3 +238,32 @@ describe("source normalization", () => {
     expect(parseMoney("$1,234.50")).toBe(1234.5);
   });
 });
+
+describe("evidence required for approval", () => {
+  it("holds contradictory vendor identities", () => {
+    const other = { ...vendor, vendor_id: "V99", vendor_name: "Other Fence Co", email: "other@example.test", phone: "7145550101" };
+    const [result] = evaluateInvoices([candidate({ vendorName: other.vendor_name })], [association], [vendor, other], [workOrder]).invoices;
+    expect(result.canonicalVendorId).toBeNull();
+    expect(result.decision).toBe("hold");
+  });
+
+  it("compares the runner-up even when its score falls just below the cutoff", () => {
+    const first = { ...workOrder, description: "north fence panel repair" };
+    const second = { ...workOrder, work_order_id: "WO-2", description: "north fence panel gate" };
+    // 3/4 against the first order and 3/5 against the second: too close.
+    const invoice = candidate({ workOrderRef: null, lineItems: [{ description: "north fence panel post", quantity: 1, unitPrice: 1200, amount: 1200 }] });
+    const [result] = evaluateInvoices([invoice], [association], [vendor], [first, second]).invoices;
+    expect(result.matchedWorkOrderId).toBeNull();
+    expect(result.decision).toBe("hold");
+  });
+
+  it.each([null, "2026-11-02"])("holds an invoice with date %s", invoiceDate => {
+    expect(evaluate([candidate({ invoiceDate })])[0].decision).toBe("hold");
+  });
+  it("holds future service even if the order is marked complete", () => {
+    expect(evaluate([candidate({ serviceDate: "2026-11-02" })])[0].decision).toBe("hold");
+  });
+  it.each(["USD 100 CAD", "$1,2", "(350.00)", "TBD100"])("does not turn malformed money %s into an approval limit", value => {
+    expect(parseMoney(value)).toBeNull();
+  });
+});

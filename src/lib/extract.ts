@@ -93,14 +93,23 @@ function parseTable(text: string): LineItem[] {
       const description = [...pendingDescription, currentDescription].filter(Boolean).join(" ").trim();
       items.push({ description, quantity, unitPrice, amount });
       pendingDescription = [];
-    } else if (parts.length === 1 && joined) {
+    } else if (parts.length === 1 && joined && !/[$\d]/.test(joined)) {
       pendingDescription.push(joined);
+    } else if (parts.length) {
+      items.push({ description: [...pendingDescription, joined].join(" "), quantity: null, unitPrice: null, amount: null });
+      pendingDescription = [];
     }
+  }
+  if (pendingDescription.length) {
+    items.push({ description: pendingDescription.join(" "), quantity: null, unitPrice: null, amount: null });
   }
   return items;
 }
 
 function detectPaymentChange(text: string): boolean {
+  // Unverified remittance destinations need human confirmation even when
+  // the sender avoids the words "changed" and "new".
+  if (/\b(?:wire|redirect|reroute|forward)\s+(?:the\s+|all\s+)?(?:funds|payments?|balance|money)\s+to\b|\b(?:use|switch to|remit to)\s+(?:the\s+|our\s+)?(?:following|alternate|replacement)\s+(?:account|bank|beneficiary)\b/i.test(text)) return true;
   return /(?:bank|routing|account|payment|remittance)\s+(?:details|information|instructions|account)?\s*(?:have\s+)?(?:changed|change|updated|update|new|different)|(?:changed|change|updated|update|new|different)[\s\S]{0,35}(?:bank|routing|account|payment|remittance)\s+(?:details|information|instructions|account)?/i.test(text);
 }
 
@@ -112,15 +121,17 @@ function extractName(text: string): string | null {
   return name.replace(/\s+INVOICE$/i, "").trim() || null;
 }
 
-function parseDeterministic(text: string): Omit<InvoiceCandidate, "sourceFile" | "sourceSha256" | "rawText" | "extractionMode" | "extractionNotes"> {
+export function parseDeterministic(text: string): Omit<InvoiceCandidate, "sourceFile" | "sourceSha256" | "rawText" | "extractionMode" | "extractionNotes"> {
   const dateLine = text.split("\n").find((line) => /\binvoice\b/i.test(line) && /\bdate\b/i.test(line));
   const dateValue = dateLine?.split("|").map((part) => part.trim().replace(/^(?:invoice\s*)?date\s*:?\s*/i, "")).find((part) => normalizeDate(part)) ?? null;
   const totalLine = text.split("\n").find((line) => /\btotal\s+(?:due|amount)\b/i.test(line.replace(/\|/g, " ")));
-  const totalMatch = totalLine?.match(/\$?\s*([\d,]+\.\d{2}|[\d,]+)(?!.*\d)/);
+  const totalValue = totalLine?.replace(/\|/g, " ").trim().replace(/^total\s+(?:due|amount)\s*:?\s*/i, "");
   const invoiceNum = capture(/invoice\s*(?:#|no\.?|number)?\s*:\s*([^|\n]+)/i, text);
-  const referenceLine = text.split("\n").find((line) => /\b(?:work\s*order|ref)\b/i.test(line));
-  const rawWorkOrder = referenceLine?.match(/\b(?:WO-?\d{3,}|[A-Z]{1,5}-\d{3,}|\d{3,})\b/i)?.[0] ?? null;
-  const workOrderRef = rawWorkOrder && /^\d+$/.test(rawWorkOrder) ? `WO-${rawWorkOrder}` : rawWorkOrder?.toUpperCase() ?? null;
+  const referenceLine = text.split("\n").map(line => line.replace(/\s*\|\s*/g, " ").trim())
+    .find(line => /^(?:work\s*order|ref)\b/i.test(line));
+  const rawReference = referenceLine?.replace(/^(?:work\s*order|ref)\s*:?\s*/i, "").trim();
+  const orderNumber = rawReference?.match(/^(?:WO[- ]?)?(\d{3,})$/i);
+  const workOrderRef = orderNumber ? `WO-${orderNumber[1]}` : rawReference || null;
   const billToLine = text.split("\n").find((line) => /^bill\s+to\s*:/i.test(line));
   const billTo = billToLine?.replace(/^bill\s+to\s*:\s*/i, "").split("|").map((part) => part.trim()).join(" ").trim() || null;
   const contactLine = text.split("\n").find((line) => /@/.test(line) && /\d{3}/.test(line)) ?? "";
@@ -139,7 +150,7 @@ function parseDeterministic(text: string): Omit<InvoiceCandidate, "sourceFile" |
     billToAssociationCode: null,
     workOrderRef,
     lineItems,
-    statedTotal: totalMatch ? parseMoney(totalMatch[1]) : null,
+    statedTotal: parseMoney(totalValue),
     suspiciousText,
     requestsPaymentChange: detectPaymentChange(text),
   };

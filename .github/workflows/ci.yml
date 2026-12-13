@@ -25,6 +25,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm ingest
+      - run: git diff --exit-code -- invoice_decisions.csv
       - run: pnpm test
       - run: pnpm db:start
       - run: pnpm db:test

@@ -3,8 +3,9 @@ import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
-import { evaluateInvoices } from "@/lib/decide";
+import { CASE_DATE, evaluateInvoices } from "@/lib/decide";
 import { normalizeAssociation } from "@/lib/association";
+import { printedNotes } from "@/lib/invoice-notes";
 import { extractInvoice } from "@/lib/extract";
 import type { Association, Dataset, VendorRecord, WorkOrder } from "@/lib/domain";
 
@@ -43,7 +44,7 @@ async function main() {
   const associationRecords = associations.map(normalizeAssociation);
   const dataset: Dataset = {
     generatedAt: new Date().toISOString(),
-    asOfDate: "2026-11-01",
+    asOfDate: CASE_DATE,
     associations: associationRecords,
     vendors: canonicalVendors,
     workOrders,
@@ -61,6 +62,9 @@ async function main() {
     vendor_id: invoice.canonicalVendorId ?? "",
     bill_to_association: invoice.billToAssociationCode ?? "",
     work_order: invoice.matchedWorkOrderId ?? "",
+    bill_to_name: invoice.billToName ?? "",
+    work_order_reference: invoice.workOrderRef ?? "",
+    invoice_notes: printedNotes(invoice.rawText) ?? "",
     line_items: JSON.stringify(invoice.lineItems),
     stated_total: cents(invoice.statedTotal),
     recomputed_total: cents(invoice.recomputedTotal),

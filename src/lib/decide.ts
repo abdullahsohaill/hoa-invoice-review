@@ -2,6 +2,8 @@ import Decimal from "decimal.js";
 import type { Association, Dataset, Decision, DecisionRecord, InvoiceCandidate, RuleResult, VendorRecord, WorkOrder } from "@/lib/domain";
 import { normalizeDate, parseMoney } from "@/lib/normalization";
 
+export const CASE_DATE = "2026-11-01";
+
 export type AssociationRow = Association;
 
 const CHECKS = [
@@ -68,7 +70,11 @@ function canonicalForInvoice(candidate: InvoiceCandidate, vendors: ReturnType<ty
     const strongMatches = [...vendors.values()].filter((group) => group.rows.some((row) =>
       row.email.toLowerCase().trim() === email && normalizePhone(row.phone) === phone,
     ));
-    if (strongMatches.length === 1) return strongMatches[0].id;
+    if (strongMatches.length === 1) {
+      const contactMatch = strongMatches[0];
+      if (exactGroups.length && !exactGroups.some(group => group.id === contactMatch.id)) return null;
+      return contactMatch.id;
+    }
   }
   if (exactGroups.length !== 1) return null;
   const group = exactGroups[0];
@@ -115,9 +121,8 @@ function inferWorkOrder(candidate: InvoiceCandidate, invoiceVendorId: string | n
   const vendorByName = (name: string) => canonicalForName(name, vendors);
   const possible = workOrders.filter((order) => order.hoa_code === billToCode && vendorByName(order.vendor_name) === invoiceVendorId);
   const scored = possible.map((order) => ({ order, score: descriptionSimilarity(candidate.lineItems.map((item) => item.description).join(" "), order.description) }))
-    .filter((entry) => entry.score >= 0.65)
     .sort((a, b) => b.score - a.score);
-  if (!scored.length || (scored.length > 1 && scored[0].score - scored[1].score < 0.2)) return null;
+  if (!scored.length || scored[0].score < 0.65 || (scored.length > 1 && scored[0].score - scored[1].score < 0.2)) return null;
   return scored[0].order;
 }
 
@@ -195,6 +200,7 @@ export function evaluateInvoices(
     const completed = matchedWorkOrder ? /^completed$/i.test(matchedWorkOrder.status.trim()) : null;
     const advanceBilling = /\b(?:billing|billed|invoice)\s+in\s+advance\b/i.test(candidate.rawText);
     if (!matchedWorkOrder) ruleResults.push(rule("work_complete", "unknown", "Work-order completion could not be verified."));
+    else if ([candidate.serviceDate, normalizeDate(matchedWorkOrder.completed_date)].some(date => date && date > CASE_DATE)) ruleResults.push(rule("work_complete", "fail", `Work is dated after the processing date ${CASE_DATE}.`));
     else if (completed === false || advanceBilling) ruleResults.push(rule("work_complete", "fail", advanceBilling ? "Invoice states that it is billed in advance." : `Work order ${matchedWorkOrder.work_order_id} is ${matchedWorkOrder.status}.`));
     else ruleResults.push(rule("work_complete", "pass", `Work order ${matchedWorkOrder.work_order_id} is marked completed.`));
 
@@ -220,6 +226,10 @@ export function evaluateInvoices(
     ruleResults.push(rule("untrusted_text", "pass", candidate.suspiciousText
       ? "Invoice contains an instruction-like note; it was retained as source text and ignored by the decision engine."
       : "Invoice text was treated as evidence only; it cannot change payment rules."));
+    if (candidate.extractionMode === "deterministic_text" && (!candidate.invoiceDate || candidate.invoiceDate > CASE_DATE || candidate.extractionNotes.length)) {
+      const reason = !candidate.invoiceDate ? "Missing or unreadable invoice date." : candidate.invoiceDate > CASE_DATE ? `Invoice is dated after ${CASE_DATE}.` : candidate.extractionNotes.join(" ");
+      ruleResults.push({ key: "extraction_review", label: "Extraction review", status: "unknown", reason });
+    }
     if (candidate.extractionMode === "ai_candidate") {
       ruleResults.push({ key: "extraction_review", label: "Extraction review", status: "unknown", reason: "AI-extracted fields require human verification before payment." });
     }

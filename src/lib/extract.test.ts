@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { describe, expect, it } from "vitest";
-import { extractInvoice } from "@/lib/extract";
+import { extractInvoice, parseDeterministic } from "@/lib/extract";
 
 const invoiceDir = path.join(process.cwd(), "data/raw/option_b_invoices/invoices");
 
@@ -62,5 +62,28 @@ describe("completed CSV contract", () => {
       expect(JSON.parse(row.rule_results)).toEqual(expect.any(Array));
       expect(row.decision).toMatch(/^(approve|hold|reject)$/);
     }
+  });
+});
+
+describe("unfamiliar invoice evidence", () => {
+  it("retains a malformed explicit order reference", () => {
+    expect(parseDeterministic("Work Order: TBD").workOrderRef).toBe("TBD");
+  });
+
+  it("preserves an unreadable table row as missing evidence", () => {
+    const text = [
+      "Description | Qty | Rate | Amount",
+      "Supplies | 1 | $25 | $25", "Installation | 1 | TBD | TBD", "TOTAL DUE | $25"
+    ].join("\n");
+    expect(parseDeterministic(text).lineItems).toHaveLength(2);
+    expect(parseDeterministic(text).lineItems[1].amount).toBeNull();
+  });
+
+  it.each(["-$30", "(30.00)", "TBD 30"])("keeps unsupported total %s unknown", total => {
+    expect(parseDeterministic(`TOTAL DUE | ${total}`).statedTotal).toBeNull();
+  });
+
+  it.each(["Wire funds to this beneficiary.", "Use our replacement account."])("flags remittance language: %s", text => {
+    expect(parseDeterministic(text).requestsPaymentChange).toBe(true);
   });
 });

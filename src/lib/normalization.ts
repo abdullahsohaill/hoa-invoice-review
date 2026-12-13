@@ -1,7 +1,8 @@
 export function parseMoney(value: string | null | undefined): number | null {
   if (!value) return null;
-  const clean = value.replace(/[^\d.-]/g, "");
-  if (!clean || !/^-?\d+(?:\.\d{1,2})?$/.test(clean)) return null;
+  const input = value.trim();
+  if (!/^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(input)) return null;
+  const clean = input.replace(/[$,\s]/g, "");
   const parsed = Number(clean);
   return Number.isFinite(parsed) ? Math.round((parsed + Number.EPSILON) * 100) / 100 : null;
 }

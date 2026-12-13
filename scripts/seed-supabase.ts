@@ -41,7 +41,7 @@ async function main() {
     phone: row.phone,
     email: row.email,
     service_cities: row.service_cities,
-    insurance_expires: row.insurance_expires || null,
+    insurance_expires: normalizeDate(row.insurance_expires),
   })));
   await write("vendor source records", supabase.from("vendor_source_records").upsert(vendorSourceRows, { onConflict: "vendor_id" }));
 
