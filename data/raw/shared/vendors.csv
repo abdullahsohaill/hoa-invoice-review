@@ -1,0 +1,17 @@
+vendor_id,vendor_name,trade,phone,email,service_cities,insurance_expires
+V01,Aqua Pro Plumbing,Plumbing,(949) 555-0110,dispatch@aquaproplumbing.example,Irvine; Tustin; Costa Mesa,2027-03-31
+V02,AquaPro Plumbing Inc.,plumbing,949.555.0110,DISPATCH@AquaProPlumbing.example,"Irvine, Tustin, Costa Mesa, Lake Forest",03/31/2027
+V03,Rapid Rooter,Plumbing,714-555-0133,service@rapidrooter.example,Anaheim; Orange,2026-10-15
+V04,Bright Spark Electric,Electrical,(949) 555-0142,jobs@brightspark.example,Irvine; Tustin; Anaheim; Costa Mesa; Orange; Lake Forest,2027-01-31
+V05,Greenline Landscaping,Landscaping / Irrigation,(949) 555-0175,crew@greenline.example,Irvine; Tustin; Lake Forest,2026-12-31
+V06,Green Line Landscape Co,Landscaping,(714) 555-0199,office@greenlinelandscapeco.example,Anaheim; Orange; Costa Mesa,2027-05-15
+V07,Summit Roofing,Roofing,(949) 555-0123,bids@summitroofing.example,All Orange County,2027-06-30
+V08,ClearView Pool & Spa,Pool / Spa,(949) 555-0161,service@clearviewpools.example,Irvine; Tustin; Costa Mesa; Lake Forest,2027-02-28
+V09,Pacific Gate & Access,Gates / Access Control,(714) 555-0150,info@pacificgate.example,All Orange County,
+V10,Orange County Pest Pros,Pest Control,(714) 555-0188,service@ocpestpros.example,All Orange County,2027-04-30
+V11,OC Pest Pros,Pest control,714 555 0188,Service@OCPestPros.example,All OC,2027-04-30
+V12,Ironclad Fence & Gate,Fencing / Gates,(714) 555-0177,sales@ironcladfence.example,Orange; Anaheim,2027-05-31
+V13,24/7 Emergency Restoration,Water Damage / Emergency Restoration,(800) 555-0247,emergency@restore247.example,All Orange County,2027-08-31
+V14,Bright Spark Electric,electrical,949.555.0142,jobs@brightspark.example,"Irvine, Tustin, Anaheim, Costa Mesa, Orange, Lake Forest",2027-01-31
+V15,Coastal Elevator Services,Elevator,(949) 555-0191,service@coastalelevator.example,Costa Mesa; Irvine,2027-09-30
+V16,Handy HOA Services,General Repair / Handyman,(714) 555-0115,work@handyhoa.example,Anaheim; Orange; Irvine,2027-02-28

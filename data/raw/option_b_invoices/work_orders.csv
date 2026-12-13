@@ -1,0 +1,11 @@
+work_order_id,hoa_code,vendor_name,description,approved_amount,approved_by,status,completed_date
+WO-1001,PV-01,Aqua Pro Plumbing,Carport pipe leak by bldg 3,"$1,800.00",emergency dispatch,Completed,2026-10-01
+WO-1002,PV-01,Greenline Landscaping,Remove hanging branch over walkway near bldg 5,1850,manager,Completed,10/08/2026
+WO-1003,HL-04,ClearView Pool & Spa,Pool shock treatment + filter clean,450,manager,completed,2026-10-09
+WO-1004,CO-02,Summit Roofing,Roof leak above unit 210B,"6,200",board (approved 2026-10-14),Completed,2026-10-20
+WO-1005,WB-05,Ironclad Fence & Gate,Replace 2 fence panels at back of community,1200.00,board (approved 2026-10-13),Completed,2026-10-15
+WO-1006,SM-03,24/7 Emergency Restoration,Water extraction near laundry bldg B,$3500,emergency dispatch,Completed,2026-10-05
+WO-1007,HL-04,Bright Spark Electric,Streetlight repair by mailboxes,350,manager,Completed,2026-10-12
+WO-1008,WB-05,Orange County Pest Pros,Rodent bait stations at trash enclosure,300,board (approved 2026-10-13),Completed,2026-10-16
+WO-1009,SM-03,Handy HOA Services,Re-anchor stair handrail bldg C,600,board (approved 2026-10-13),Open,
+WO-1010,HL-04,Coastal Elevator Services,Elevator bldg A repair,"$2,400",board (approved 2026-10-20),Completed,2026-10-22
