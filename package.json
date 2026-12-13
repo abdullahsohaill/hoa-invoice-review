@@ -15,6 +15,7 @@
     "db:seed": "tsx scripts/seed-supabase.ts"
   },
   "dependencies": {
+    "@next/env": "16.5.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.90.0",
     "ai": "^7.0.0",

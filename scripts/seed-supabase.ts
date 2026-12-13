@@ -1,8 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import type { Dataset } from "@/lib/domain";
 import { normalizeDate, parseMoney } from "@/lib/normalization";
+
+loadEnvConfig(process.cwd());
 
 const normalized = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 

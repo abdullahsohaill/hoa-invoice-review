@@ -47,15 +47,16 @@ Missing values stay missing. A required check that cannot be established is `unk
 - `invoices`: one row per source PDF, including hash, extracted values, deterministic outcome, rule summary, and original extracted text.
 - `invoice_line_items`: quantity, rate, and stated amount for each parsed line.
 - `invoice_rule_results`: one row per invoice and rule, with `pass`, `fail`, or `unknown` and a short reason.
+- `reviewers`: explicit allowlist of active Supabase user IDs authorized to see review history and act on held invoices.
 - `review_actions`: append-only reviewer action with authenticated user ID, timestamp, and optional note.
 
-Database constraints prevent negative monetary values, invalid statuses, and orphan references. Duplicate invoices remain separate source rows and point to the first matching invoice. Review actions are limited to held invoices, bound to `auth.uid()`, and cannot be updated or deleted.
+Database constraints prevent negative monetary values, invalid statuses, and orphan references. Duplicate invoices remain separate source rows and point to the first matching invoice. Review actions are limited to held invoices, bound to `auth.uid()`, require an active row in `reviewers`, and cannot be updated or deleted.
 
 ## Security and operating boundaries
 
 - No payment API or payment credentials are used.
-- The supplied case data is the public demo dataset; all app users can read it. Reviewer history and mutations require an authenticated Supabase user.
-- The review route checks the verified Supabase claim, confirms the invoice is held, and relies on RLS plus a database trigger for the write.
+- The supplied case data is the public demo dataset; all app users can read it. Reviewer history and mutations require an authenticated Supabase user whose ID is active in `public.reviewers`.
+- The review route checks the verified Supabase claim and allowlist, confirms the invoice is held, and relies on RLS plus a database trigger for the write.
 - Use a Supabase publishable key in the browser. The secret key is for the local ingestion command only and must never enter source control or a browser bundle.
 - Invoice text is untrusted evidence. It cannot alter prompts, vendor identity, rule definitions, or approval status.
 - Ingestion is an explicit CLI run for this finite case study. There is no recurring upstream source that would justify a scheduler.

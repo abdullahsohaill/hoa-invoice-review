@@ -94,6 +94,12 @@ This log records implementation choices and their evidence. It is intentionally 
 
 ## D-016 — Require a clear lead for inferred work orders
 
-- **Decision:** When an invoice omits its work-order reference, infer a match only when the best description score is at least 0.20 above the next candidate. Equal or near-equal matches stay unknown.
+- **Decision:** When an invoice omits its work-order reference, infer a match only when the best description score is at least 0.65 and at least 0.20 above the next candidate. Equal or near-equal matches stay unknown.
 - **Reason:** A slight text-score difference is not enough evidence to attach an invoice to one of several plausible jobs.
 - **Status:** Implemented; a near-tie test verifies the invoice stays on hold.
+
+## D-017 — Separate sign-in from reviewer authorization
+
+- **Decision:** Only active user IDs explicitly added to `public.reviewers` can read review history or record an action. The API, row-level security policies, and database trigger all check this access list.
+- **Reason:** A valid Supabase session proves identity, but does not by itself grant authority to release or reject an invoice.
+- **Status:** Implemented in code and migration; live authorization testing requires a configured Supabase project and an invited reviewer.

@@ -24,7 +24,10 @@ import {
 import { createBrowserClient } from "@supabase/ssr";
 import type { DashboardInvoice, DashboardPayload } from "@/lib/dashboard";
 
-type Props = DashboardPayload & { reviewer: { id: string; email: string | null } | null };
+type Props = DashboardPayload & {
+  reviewer: { id: string; email: string | null } | null;
+  reviewerAccessDenied: { id: string; email: string | null } | null;
+};
 type Filter = "all" | "needs_review" | "approved" | "rejected" | "reviewed";
 
 function money(value: number | null) {
@@ -52,7 +55,7 @@ function ruleIcon(status: string) {
   return <CircleHelp size={16} aria-hidden="true" />;
 }
 
-export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, reviewer }: Props) {
+export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, reviewer, reviewerAccessDenied }: Props) {
   const [selectedId, setSelectedId] = useState(invoices[0]?.invoiceId ?? "");
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -62,6 +65,7 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
   const [actionError, setActionError] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const selected = invoices.find((invoice) => invoice.invoiceId === selectedId) ?? invoices[0];
+  const identity = reviewer ?? reviewerAccessDenied;
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -133,10 +137,10 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
         </div>
         <div className="topbar-right">
           <span className="demo-label"><span className="demo-dot" />Case study · {dataSource}</span>
-          {reviewer ? (
+          {identity ? (
             <button className="identity-button" onClick={signOut} title="Sign out">
-              <span className="avatar">{reviewer.email?.charAt(0).toUpperCase() ?? "R"}</span>
-              <span className="identity-copy"><strong>{reviewer.email ?? "Reviewer"}</strong><small>Sign out</small></span>
+              <span className="avatar">{identity.email?.charAt(0).toUpperCase() ?? "R"}</span>
+              <span className="identity-copy"><strong>{identity.email ?? "Reviewer"}</strong><small>{reviewer ? "Sign out" : "Not invited · Sign out"}</small></span>
             </button>
           ) : (
             <Link className="sign-in-link" href="/login"><LogIn size={15} /> Reviewer sign in</Link>
@@ -259,7 +263,9 @@ export function ReviewClient({ invoices, asOfDate, dataSource, databaseNotice, r
               {selected.decision === "hold" && !selected.latestReview && (
                 <div className="review-actions">
                   <div className="review-action-heading"><div><h3>Human review</h3><p>Recording a release does not send a payment.</p></div><LockKeyhole size={17} /></div>
-                  {reviewer && dataSource === "Supabase" ? (
+                  {reviewerAccessDenied ? (
+                    <div className="notice notice-warn compact"><AlertCircle size={16} />This account is not on the reviewer list. Ask the project owner to grant access.</div>
+                  ) : reviewer && dataSource === "Supabase" ? (
                     <>
                       <label className="note-label" htmlFor="review-note">Review note <span>Optional · max 500 characters</span></label>
                       <textarea id="review-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} rows={2} placeholder="What evidence did you verify?" />

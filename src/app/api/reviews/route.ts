@@ -48,6 +48,15 @@ export async function POST(request: NextRequest) {
     return json({ error: "Sign in with an invited reviewer account before recording a decision." }, 401);
   }
 
+  const { data: reviewerAccess, error: reviewerAccessError } = await supabase
+    .from("reviewers")
+    .select("reviewer_id")
+    .eq("reviewer_id", reviewerId)
+    .eq("active", true)
+    .maybeSingle();
+  if (reviewerAccessError) return json({ error: "Could not verify reviewer access." }, 500);
+  if (!reviewerAccess) return json({ error: "This account is not authorized to review invoices." }, 403);
+
   const { data: invoice, error: invoiceError } = await supabase
     .from("invoices")
     .select("automated_decision")

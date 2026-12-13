@@ -1,10 +1,13 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import { evaluateInvoices } from "@/lib/decide";
 import { extractInvoice } from "@/lib/extract";
 import type { Association, Dataset, VendorRecord, WorkOrder } from "@/lib/domain";
+
+loadEnvConfig(process.cwd());
 
 const root = process.cwd();
 const raw = path.join(root, "data/raw");

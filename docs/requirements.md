@@ -36,7 +36,7 @@ The normalized database retains the complete extraction and per-rule results; th
 - invoice extraction and deterministic rule engine
 - tests for rule boundaries and seeded edge cases
 - Vercel payables review app showing source PDF, extracted values, and reasons
-- hold release/rejection captured with reviewer identity and timestamp; no payment execution
+- hold release/rejection captured with reviewer identity and timestamp; only allowlisted reviewers can act; no payment execution
 - final README, AI_USE disclosure, one-page engineering plan, CSV, and walkthrough after review
 
 ## Evaluation priorities

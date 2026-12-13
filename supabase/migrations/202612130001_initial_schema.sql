@@ -39,6 +39,12 @@ create table if not exists public.work_orders (
   completed_date date
 );
 
+create table if not exists public.reviewers (
+  reviewer_id uuid primary key references auth.users(id) on delete cascade,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.invoices (
   invoice_id text primary key,
   source_file text not null unique,
@@ -111,6 +117,12 @@ begin
     raise exception 'Reviewer identity must match the authenticated user';
   end if;
   if not exists (
+    select 1 from public.reviewers r
+    where r.reviewer_id = auth.uid() and r.active
+  ) then
+    raise exception 'Reviewer is not authorized';
+  end if;
+  if not exists (
     select 1 from public.invoices i
     where i.invoice_id = new.invoice_id and i.automated_decision = 'hold'
   ) then
@@ -142,6 +154,7 @@ alter table public.associations enable row level security;
 alter table public.vendors enable row level security;
 alter table public.vendor_source_records enable row level security;
 alter table public.work_orders enable row level security;
+alter table public.reviewers enable row level security;
 alter table public.invoices enable row level security;
 alter table public.invoice_line_items enable row level security;
 alter table public.invoice_rule_results enable row level security;
@@ -155,6 +168,8 @@ drop policy if exists "Vendor source data is readable" on public.vendor_source_r
 create policy "Vendor source data is readable" on public.vendor_source_records for select to anon, authenticated using (true);
 drop policy if exists "Work orders are readable" on public.work_orders;
 create policy "Work orders are readable" on public.work_orders for select to anon, authenticated using (true);
+drop policy if exists "Reviewers can read their own access" on public.reviewers;
+create policy "Reviewers can read their own access" on public.reviewers for select to authenticated using (reviewer_id = auth.uid());
 drop policy if exists "Invoices are readable" on public.invoices;
 create policy "Invoices are readable" on public.invoices for select to anon, authenticated using (true);
 drop policy if exists "Invoice lines are readable" on public.invoice_line_items;
@@ -162,18 +177,26 @@ create policy "Invoice lines are readable" on public.invoice_line_items for sele
 drop policy if exists "Rule results are readable" on public.invoice_rule_results;
 create policy "Rule results are readable" on public.invoice_rule_results for select to anon, authenticated using (true);
 drop policy if exists "Review history is visible to signed-in reviewers" on public.review_actions;
-create policy "Review history is visible to signed-in reviewers" on public.review_actions for select to authenticated using (true);
+create policy "Review history is visible to authorized reviewers" on public.review_actions for select to authenticated using (
+  exists (select 1 from public.reviewers r where r.reviewer_id = auth.uid() and r.active)
+);
 drop policy if exists "Reviewers may append their own held-invoice action" on public.review_actions;
-create policy "Reviewers may append their own held-invoice action" on public.review_actions for insert to authenticated with check (reviewer_id = auth.uid());
+create policy "Reviewers may append their own held-invoice action" on public.review_actions for insert to authenticated with check (
+  reviewer_id = auth.uid()
+  and exists (select 1 from public.reviewers r where r.reviewer_id = auth.uid() and r.active)
+);
 
 revoke insert, update, delete on public.associations, public.vendors, public.vendor_source_records, public.work_orders,
   public.invoices, public.invoice_line_items, public.invoice_rule_results from anon, authenticated;
+revoke insert, update, delete on public.reviewers from anon, authenticated;
 revoke update, delete on public.review_actions from anon, authenticated;
 grant select on public.associations, public.vendors, public.vendor_source_records, public.work_orders,
   public.invoices, public.invoice_line_items, public.invoice_rule_results to anon, authenticated;
+grant select on public.reviewers to authenticated;
 grant select, insert on public.review_actions to authenticated;
 grant usage, select on sequence public.review_actions_review_action_id_seq to authenticated;
 grant select, insert, update, delete on public.associations, public.vendors, public.vendor_source_records, public.work_orders,
   public.invoices, public.invoice_line_items, public.invoice_rule_results to service_role;
+grant select, insert, update, delete on public.reviewers to service_role;
 grant select on public.review_actions to service_role;
 grant usage, select on sequence public.review_actions_review_action_id_seq to service_role;
