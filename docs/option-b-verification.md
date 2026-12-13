@@ -50,7 +50,7 @@ pnpm build
 
 Start local Supabase with Docker using [the local database instructions](local-database.md). Apply all migrations in filename order. Run `pnpm db:test`, seed the sample twice and compare the database with the export. The expected counts are 6 associations, 13 canonical vendors, 16 vendor source rows, 10 work orders, 13 invoices, 23 line items and 130 rule results. Compare each invoice's decision, amount, work order and reason, and each line and rule row. Existing review events should survive a seed. A database reset clears the local instance.
 
-For this audit, the unit suite passed 65 tests and pgTAP passed 16. Two ingestion runs produced identical CSV bytes (SHA-256 `21152d99a52f33de9a7f3ca041db24fc7e95ba57ae9b5e76faf994ef6a2b647b`). The JSON run timestamp changes by design. All 13 PDFs fetched over HTTP matched the ZIP. The production build, typecheck, lint and dependency audit passed locally. The separate Python check is reproducible with the pinned package in `requirements-verification.txt`.
+For this audit, the unit suite passed 65 tests. The `pnpm db:test` wrapper stalled before starting its temporary `pg_prove` container, so I ran `supabase/tests/database/review_access_test.sql` directly through the local Postgres container; all 16 assertions returned `ok`. Rerun the documented wrapper in CI. Two ingestion runs produced identical CSV bytes (SHA-256 `21152d99a52f33de9a7f3ca041db24fc7e95ba57ae9b5e76faf994ef6a2b647b`). The JSON run timestamp changes by design. All 13 PDFs fetched over HTTP matched the ZIP. The production build, typecheck, lint and dependency audit passed locally. The separate Python check is reproducible with the pinned package in `requirements-verification.txt`.
 
 ## Remaining checks in order
 
