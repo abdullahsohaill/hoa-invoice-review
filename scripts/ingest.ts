@@ -4,6 +4,7 @@ import { loadEnvConfig } from "@next/env";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import { evaluateInvoices } from "@/lib/decide";
+import { normalizeAssociation } from "@/lib/association";
 import { extractInvoice } from "@/lib/extract";
 import type { Association, Dataset, VendorRecord, WorkOrder } from "@/lib/domain";
 
@@ -39,13 +40,7 @@ async function main() {
     candidates.push(await extractInvoice(path.join(invoiceDirectory, filename)));
   }
   const { invoices, vendors: canonicalVendors } = evaluateInvoices(candidates, associations, vendors, workOrders);
-  const associationRecords = associations.map((row) => ({
-    hoa_code: row.hoa_code,
-    association_name: row.association_name,
-    city: row.city,
-    units: Number(row.units),
-    manager_approval_limit: row.manager_approval_limit ? Number(row.manager_approval_limit.replace(/[^\d.]/g, "")) || null : null,
-  }));
+  const associationRecords = associations.map(normalizeAssociation);
   const dataset: Dataset = {
     generatedAt: new Date().toISOString(),
     asOfDate: "2026-11-01",

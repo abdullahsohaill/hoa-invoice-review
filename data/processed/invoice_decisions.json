@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:40:31.109Z",
+  "generatedAt": "2026-12-13T19:16:15.467Z",
   "asOfDate": "2026-11-01",
   "associations": [
     {
@@ -7,6 +7,7 @@
       "association_name": "Palm Vista Villas",
       "city": "Irvine",
       "units": 48,
+      "streets": "Palm Vista Dr; Palm Vista Ct",
       "manager_approval_limit": 2500
     },
     {
@@ -14,6 +15,7 @@
       "association_name": "Coral Oaks Owners Association",
       "city": "Tustin",
       "units": 72,
+      "streets": "Coral Oak Ln",
       "manager_approval_limit": 5000
     },
     {
@@ -21,6 +23,7 @@
       "association_name": "Sierra Meadows HOA",
       "city": "Anaheim",
       "units": 36,
+      "streets": "Sierra Meadows Cir;Meadowlark St",
       "manager_approval_limit": null
     },
     {
@@ -28,6 +31,7 @@
       "association_name": "Harbor Lights Homeowners Assn",
       "city": "costa mesa",
       "units": 120,
+      "streets": "Harbor Light Ct; Beacon Way",
       "manager_approval_limit": 1500
     },
     {
@@ -35,6 +39,7 @@
       "association_name": "Willow Bend Community Association",
       "city": "Orange",
       "units": 24,
+      "streets": "Willow Bend Rd;Willow Ct",
       "manager_approval_limit": null
     },
     {
@@ -42,6 +47,7 @@
       "association_name": "Mesa Crest HOA",
       "city": "Lake Forest",
       "units": 60,
+      "streets": "Mesa Crest Way; Crestview Pl",
       "manager_approval_limit": 3000
     }
   ],

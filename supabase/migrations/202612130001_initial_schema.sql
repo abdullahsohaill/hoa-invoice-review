@@ -5,7 +5,7 @@ create table if not exists public.associations (
   association_name text not null,
   city text not null,
   units integer not null check (units > 0),
-  streets text not null,
+  streets text,
   manager_approval_limit numeric(12, 2) check (manager_approval_limit is null or manager_approval_limit >= 0)
 );
 
@@ -177,6 +177,7 @@ create policy "Invoice lines are readable" on public.invoice_line_items for sele
 drop policy if exists "Rule results are readable" on public.invoice_rule_results;
 create policy "Rule results are readable" on public.invoice_rule_results for select to anon, authenticated using (true);
 drop policy if exists "Review history is visible to signed-in reviewers" on public.review_actions;
+drop policy if exists "Review history is visible to authorized reviewers" on public.review_actions;
 create policy "Review history is visible to authorized reviewers" on public.review_actions for select to authenticated using (
   exists (select 1 from public.reviewers r where r.reviewer_id = auth.uid() and r.active)
 );

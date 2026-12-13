@@ -92,6 +92,7 @@ export type Dataset = {
     association_name: string;
     city: string;
     units: number;
+    streets: string | null;
     manager_approval_limit: number | null;
   }>;
   vendors: Array<{
