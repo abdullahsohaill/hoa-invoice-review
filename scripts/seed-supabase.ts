@@ -4,6 +4,7 @@ import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import type { Dataset } from "@/lib/domain";
 import { normalizeDate, parseMoney } from "@/lib/normalization";
+import { assertSeedTarget } from "@/lib/supabase/seed-target";
 
 loadEnvConfig(process.cwd());
 
@@ -16,6 +17,7 @@ async function main() {
   if (!url || !publishableKey || !secretKey) {
     throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, and SUPABASE_SECRET_KEY in .env.local.");
   }
+  assertSeedTarget(url, process.env.ALLOW_REMOTE_SEED === "1");
   const dataPath = path.join(process.cwd(), "data/processed/invoice_decisions.json");
   const dataset = JSON.parse(await readFile(dataPath, "utf8")) as Dataset;
   const supabase = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });

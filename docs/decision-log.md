@@ -121,3 +121,9 @@ This log records implementation choices and their evidence. It is intentionally 
 - **Decision:** Allow HTTP callback URLs for both `127.0.0.1` and `localhost` in local Supabase Auth.
 - **Reason:** The sign-in form redirects to `/auth/callback`; the generated local config allowed only an HTTPS root URL. The local browser also changed between `127.0.0.1` and `localhost`, which split the cookie origin.
 - **Status:** Configured and verified with a local Mailpit magic link using `localhost` consistently.
+
+## D-021 — Require an explicit opt-in before seeding a hosted project
+
+- **Decision:** The seed script accepts localhost Supabase URLs by default. It refuses other hosts unless `ALLOW_REMOTE_SEED=1` is set for that command.
+- **Reason:** The case data loader replaces invoice line items and rule results for the supplied sample. A misconfigured secret URL should not silently write to an unintended hosted project.
+- **Status:** Implemented and covered by URL validation tests; hosted seeding remains a deliberate operator action.
