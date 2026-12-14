@@ -4,6 +4,12 @@ A small payables review application for Option B of the HOA Simplified AI Engine
 
 The decision snapshot is dated **November 1, 2026**. It contains **5 approvals, 7 holds, and 1 duplicate rejection**. The required [output CSV](invoice_decisions.csv) has one row per invoice. An approval means the invoice passed every coded case-study check; it is not a payment instruction.
 
+## Live demo
+
+[Open the production app](https://hoa-invoice-review-one.vercel.app). The invoice queue is available without signing in and reads the 13 case-study invoices from hosted Supabase. Review history and release/reject actions are limited to accounts explicitly enabled in `public.reviewers`.
+
+The demo uses Supabase email magic links. Supabase's default mail service only delivers to project organization members; another reviewer needs a configured SMTP provider before their sign-in link can be sent. The Vercel deployment contains only the public Supabase URL and publishable key. The Supabase secret key is not used by the browser app or stored in Vercel.
+
 ## Requirements
 
 - Node.js 24 (checked with 24.1.0)
@@ -47,7 +53,7 @@ To compare the output with the original invitation ZIP using an independent PDF 
 ```sh
 python3 -m venv .venv-audit
 source .venv-audit/bin/activate
-python -m pip install -r requirements-verification.txt
+python -m pip install -r scripts/requirements-verification.txt
 python scripts/verify-case.py /path/to/hoa_case_study.zip
 ```
 
@@ -106,7 +112,9 @@ The [Option B verification plan](docs/option-b-verification.md) lists the source
 
 The report uses November 1 as its cutoff. Future work or a missing or future invoice date requires review. If contacts and a known company name point to different vendors, identity remains unknown. On the supplied response spanning two dates, the final day is used for the insurance expiry check. A human release or rejection resolves the hold once.
 
-## Deployment status
+## Hosted setup
 
-Local build, extraction, migration, seed, reviewer access, and audit checks have been exercised. No hosted Supabase project or Vercel deployment is configured yet. A hosted setup needs the migration, sample data, reviewer allowlist, and the publishable Supabase values; never expose the secret key in browser code or Vercel client variables. The live Vercel step is intentionally reserved for the candidate-led release review.
+The production app is deployed at [hoa-invoice-review-one.vercel.app](https://hoa-invoice-review-one.vercel.app). Both Supabase migrations are applied, and the sample load contains 6 associations, 13 canonical vendors, 10 work orders, 13 invoices, 23 line items, and 130 rule results. The public page has been checked against the hosted data. Review actions remain gated by the active reviewer allowlist and are recorded in an append-only audit table.
+
+The case-study queue is a public demo dataset. A production HOA deployment would need association-scoped access policies, private document storage, and a configured email provider for reviewer sign-in.
 

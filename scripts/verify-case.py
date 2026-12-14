@@ -1,6 +1,6 @@
 """Check the shipped Option B outputs against the invitation ZIP and reviewed decisions.
 
-Run with Python 3 and requirements-verification.txt, passing the original ZIP.
+Run with Python 3 and scripts/requirements-verification.txt, passing the original ZIP.
 """
 import argparse
 import csv
