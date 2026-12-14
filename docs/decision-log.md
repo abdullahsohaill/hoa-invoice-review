@@ -102,7 +102,7 @@ This log records implementation choices and their evidence. It is intentionally 
 
 - **Decision:** Only active user IDs explicitly added to `public.reviewers` can read review history or record an action. The API, row-level security policies, and database trigger all check this access list.
 - **Reason:** A valid Supabase session proves identity, but does not by itself grant authority to release or reject an invoice.
-- **Status:** Implemented in code and migration; live authorization testing requires a configured Supabase project and an invited reviewer.
+- **Status:** Implemented in code and migration; verified in the hosted demo with a reviewer action recorded with reviewer ID, server time, and note.
 
 ## D-018 — Keep the sample queue read-only and review actions restricted
 

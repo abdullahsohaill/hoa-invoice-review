@@ -2,7 +2,9 @@
 
 A small payables review application for Option B of the HOA Simplified AI Engineer case study. It processes the supplied 13 vendor invoices against the association directory, vendor records, and work orders. The app records review outcomes; it never sends a payment.
 
-The decision snapshot is dated **November 1, 2026**. It contains **5 approvals, 7 holds, and 1 duplicate rejection**. The required [output CSV](invoice_decisions.csv) has one row per invoice. An approval means the invoice passed every coded case-study check; it is not a payment instruction.
+The decision snapshot is dated **November 1, 2026**. It contains **5 approvals, 7 holds, and 1 duplicate rejection**. The required [output CSV](invoice_decisions.csv) is the deterministic pre-review result, with one row per invoice. An approval means the invoice passed every coded case-study check; it is not a payment instruction. The hosted demo also has one clearly labeled audit verification event; it is not included in the CSV.
+
+The [one-page engineering plan](ENGINEERING_PLAN.md), [AI use disclosure](AI_USE.md), and [source verification plan](docs/option-b-verification.md) are included in the repository.
 
 ## Live demo
 
@@ -116,5 +118,5 @@ The report uses November 1 as its cutoff. Future work or a missing or future inv
 
 The production app is deployed at [hoa-invoice-review-one.vercel.app](https://hoa-invoice-review-one.vercel.app). Both Supabase migrations are applied, and the sample load contains 6 associations, 13 canonical vendors, 10 work orders, 13 invoices, 23 line items, and 130 rule results. The public page has been checked against the hosted data. Review actions remain gated by the active reviewer allowlist and are recorded in an append-only audit table.
 
-The case-study queue is a public demo dataset. A production HOA deployment would need association-scoped access policies, private document storage, and a configured email provider for reviewer sign-in.
+One reviewer rejection has been recorded in the hosted demo to verify the action and audit path. Its review note labels it as an audit check; no payment was sent. The case-study queue is a public demo dataset. A production HOA deployment would need association-scoped access policies, private document storage, and a configured email provider for reviewer sign-in.
 

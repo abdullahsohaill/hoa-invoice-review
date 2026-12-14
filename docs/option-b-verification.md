@@ -54,9 +54,9 @@ For this audit, the unit suite passed 65 tests. The `pnpm db:test` wrapper stall
 
 ## Remaining checks in order
 
-1. **Reviewer sign-in and action audit.** Migrations and sample data are live, and the public Vercel page reads the hosted Supabase rows. Complete a reviewer release/reject flow on separate held invoices, refresh, and verify actor, time, and retained history. Test the duplicate-action conflict with two sessions if time permits.
+1. **External reviewer access.** The hosted app reads Supabase data. Reviewer sign-in, one rejection, and its audit record were verified; the event shows the reviewer ID, server timestamp, and note. It is clearly labeled as a demo audit check and no payment was sent. Supabase's default mail service only delivers to project organization members, so configure custom SMTP before inviting an external reviewer. The two-session conflict check remains untested.
 2. **Candidate review of AI_USE.** The public `AI_USE.md` is the candidate's statement; confirm every first-person example is accurate before submission.
-3. **Submission checks.** Verify the live app, public repository, CSV, README, and one-page plan are accessible. The private walkthrough file is not part of the repository; record and share the requested video separately when ready.
+3. **Submission checks.** Verify the live app, public repository, CSV, README, and one-page plan are accessible. The private walkthrough notes are not in the repository; record and share the requested video separately when ready.
 4. **Walkthrough and delivery.** Record the live app, one tricky invoice and its code path. Measure the actual runtime against the five-minute maximum. Open the recording in a signed-out session. The supplied email requests a direct reply and provides no submission URL in the pasted text. Use the invitation's actual delivery channel.
 
 ## Robustness checks before extending the sample
